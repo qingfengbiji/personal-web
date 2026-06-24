@@ -1,0 +1,23 @@
+yum -y install gcc make pcre2-devel zlib-devel openssl-devel
+
+-------------------------
+tar -zxvf nginx-1.26.2.tar.gz
+cd ./nginx-1.26.2
+./configure --with-http_ssl_module --prefix=/usr/local/nginx
+make && make install
+
+创建软连接 - 快捷方式
+sudo ln -s /usr/local/nginx/sbin/nginx /usr/bin/nginx
+
+#启动
+/usr/local/nginx/sbin/nginx
+#重新加载配置
+/usr/local/nginx/sbin/nginx -s reload
+#停止
+/usr/local/nginx/sbin/nginx -s stop
+
+
+
+
+
+

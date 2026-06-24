@@ -1,0 +1,94 @@
+tar.xz解压是  tar -xvf mysql-8.4.10-linux-glibc2.28-x86_64.tar.xz
+
+1.重命名解压文件：进入mysql文件夹执行命令：mv mysql-8.4.10-linux-glibc2.28-x86_64 /usr/local/mysql
+
+2.为系统添加mysql 组和用户：
+groupadd mysql
+useradd -r -g mysql mysql
+3.进入 /usr/local/mysql 目录下，修改相关权限：chown -R mysql:mysql ./     //修改当前目录为mysql用户
+
+4.这步直接创建/etc/my.cnf 就行
+5.my.cnf 的信息如下
+
+[mysqld]
+
+#设置表名大小写不敏感
+lower_case_table_names=1
+
+#设置mysql安装目录
+basedir=/usr/local/mysql
+
+#设置mysql数据库的数据存放目录
+datadir=/usr/local/mysql/data
+port=3306
+socket=/tmp/mysql.sock
+
+#设置mysql的日志文件位置（这个配置文件先不要放开，不然会报找不到Mysql.log文件，等启动后再放开，在重启）
+#log-error=/var/log/mysql.log
+
+#注意了,小细节，这里的 $hostname 是linux的主机名。一般每个人主机名都是不一样的。
+pid-file=/usr/local/mysql/data/$hostname.pid
+sql_mode=NO_ENGINE_SUBSTITUTION,STRICT_TRANS_TABLES
+--------------
+6.mysql初始化操作,记录下临时密码,之后第一次登录的时候会用到。
+bin/mysqld --initialize --user=mysql --basedir=/usr/local/mysql --datadir=/usr/local/mysql/data
+//运行完成会生成一个暂时的密码:6S/5fTIug3AE
+
+7.为mysql配置环境变量。
+vi /etc/profile // 打开profile文件在最后追加下面命令
+MYSQL_HOME=/usr/local/mysql
+export MYSQL_HOME
+export PATH=$PATH:$MYSQL_HOME/lib:$MYSQL_HOME/bin
+退出后让其立马生效命令：source /etc/profile
+
+
+8.设置为开机自启动项，依次执行下面代码
+vi /etc/systemd/system/mysql.service
+内容如下；
+
+[Unit]
+Description=MySQL Server
+After=network.target
+
+[Service]
+Type=forking
+ExecStart=/usr/local/mysql/support-files/mysql.server start
+ExecStop=/usr/local/mysql/support-files/mysql.server stop
+ExecReload=/usr/local/mysql/support-files/mysql.server restart
+User=mysql
+Group=mysql
+
+[Install]
+WantedBy=multi-user.target
+
+
+---------
+相关命令
+查看状态：systemctl status mysql
+重新加载：systemctl daemon-reload
+开启自启动：systemctl enable mysql
+查看状态：systemctl start mysql
+
+9.登录
+mysql -uroot -p //登录进入mysql，然后提示输入密码。
+
+10.输入初始化过程中生成的临时密码，然后回车就行。进入一下页面。
+
+11.进入mysql后，修改密码。不然你什么也做不了。
+alter user 'root'@'localhost' identified by '123456';
+CREATE USER 'root'@'%' IDENTIFIED BY '123456';
+
+授权
+GRANT ALL PRIVILEGES ON *.* TO 'root'@'%' WITH GRANT OPTION;
+FLUSH PRIVILEGES;
+
+-----------------------------------------------------------
+
+
+
+
+
+
+
+
+
